@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+
+const entries = (await getCollection('experience')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const renderedEntries = await Promise.all(
+  entries.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  }))
+);
+---
+
+<section id="experience" class="reveal mx-auto max-w-5xl border-t border-border-subtle px-6 py-16 md:py-24">
+  <p class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent">
+    02 / Experience
+  </p>
+  <h2 class="mt-2 font-serif text-3xl font-semibold text-ink sm:text-4xl">
+    Roles & Internships
+  </h2>
+
+  <div class="mt-10 divide-y divide-border-subtle border-y border-border-subtle">
+    {renderedEntries.map(({ entry, Content }) => (
+      <article class="grid gap-4 py-7 transition-colors md:grid-cols-12 md:gap-8">
+        <div class="md:col-span-4">
+          <p class="font-mono text-xs font-medium text-accent">{entry.data.period}</p>
+          <p class="mt-1 text-sm font-medium text-ink">{entry.data.organization}</p>
+          <p class="text-xs text-ink-muted">{entry.data.location}</p>
+        </div>
+        <div class="md:col-span-8">
+          <h3 class="font-serif text-xl font-semibold text-ink">{entry.data.role}</h3>
+          <div class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+            <Content />
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
