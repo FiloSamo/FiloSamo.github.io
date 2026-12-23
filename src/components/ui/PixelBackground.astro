@@ -1,0 +1,278 @@
+---
+interface Props {
+  interactive?: boolean;
+  pixelSize?: number;
+  gap?: number;
+  fps?: number;
+  class?: string;
+}
+
+const {
+  interactive = true,
+  pixelSize = 8,
+  gap = 3,
+  fps = 20,
+  class: className = '',
+} = Astro.props;
+---
+
+<canvas
+  data-wave-canvas
+  data-interactive={String(interactive)}
+  data-pixel-size={pixelSize}
+  data-gap={gap}
+  data-fps={fps}
+  aria-hidden="true"
+  class:list={['pixel-wave-mask pointer-events-none block h-full w-full select-none', className]}
+></canvas>
+
+<script>
+  interface Rgb {
+    r: number;
+    g: number;
+    b: number;
+  }
+
+  interface Ripple {
+    col: number;
+    age: number;
+    strength: number;
+  }
+
+  function parseHexColor(value: string, fallback: Rgb): Rgb {
+    const hex = value.trim().replace('#', '');
+    if (hex.length === 3) {
+      return {
+        r: parseInt(hex[0] + hex[0], 16),
+        g: parseInt(hex[1] + hex[1], 16),
+        b: parseInt(hex[2] + hex[2], 16),
+      };
+    }
+    if (hex.length === 6) {
+      return {
+        r: parseInt(hex.slice(0, 2), 16),
+        g: parseInt(hex.slice(2, 4), 16),
+        b: parseInt(hex.slice(4, 6), 16),
+      };
+    }
+    return fallback;
+  }
+
+  function initWaveCanvas(canvas: HTMLCanvasElement) {
+    if (canvas.dataset.initialized === 'true') return;
+    canvas.dataset.initialized = 'true';
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    const interactive = canvas.dataset.interactive === 'true';
+    const pixelSize = Math.max(4, Number(canvas.dataset.pixelSize) || 8);
+    const gap = Math.max(1, Number(canvas.dataset.gap) || 3);
+    const stepSize = pixelSize + gap;
+    const fps = Math.max(1, Number(canvas.dataset.fps) || 20);
+    const frameInterval = 1000 / fps;
+
+    // Read theme tokens directly from CSS custom properties
+    const styles = getComputedStyle(document.documentElement);
+    const accent = parseHexColor(styles.getPropertyValue('--color-accent'), {
+      r: 255,
+      g: 51,
+      b: 10,
+    });
+    const stone = parseHexColor(styles.getPropertyValue('--color-border-strong'), {
+      r: 213,
+      g: 209,
+      b: 200,
+    });
+
+    let cols = 0;
+    let rows = 0;
+    let width = 0;
+    let height = 0;
+    let time = 0;
+    let ripples: Ripple[] = [];
+
+    let isVisible = true;
+    let isPageVisible = !document.hidden;
+    let rafId: number | null = null;
+    let lastFrameTime = 0;
+    let lastPointerTime = 0;
+    let resizeTimer: number | null = null;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const nextWidth = Math.max(1, Math.floor(rect.width));
+      const nextHeight = Math.max(1, Math.floor(rect.height));
+      if (nextWidth === width && nextHeight === height) return;
+
+      width = nextWidth;
+      height = nextHeight;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cols = Math.ceil(width / stepSize);
+      rows = Math.max(4, Math.floor(height / stepSize));
+
+      draw();
+    }
+
+    function getRippleOffset(col: number): number {
+      if (ripples.length === 0) return 0;
+      let offset = 0;
+      for (const ripple of ripples) {
+        const dist = col - ripple.col;
+        const spread = 1.6 + ripple.age * 0.6;
+        const envelope = Math.exp(-(dist * dist) / (2 * spread * spread));
+        const damping = Math.exp(-ripple.age * 0.14);
+        offset += ripple.strength * envelope * damping * Math.cos(dist * 0.7 - ripple.age * 0.9);
+      }
+      return offset;
+    }
+
+    function updateRipples() {
+      if (ripples.length === 0) return;
+      for (const ripple of ripples) {
+        ripple.age += 1;
+      }
+      ripples = ripples.filter((ripple) => ripple.age < 26);
+    }
+
+    function draw() {
+      ctx!.clearRect(0, 0, width, height);
+      if (cols === 0 || rows === 0) return;
+
+      // Anchor bottom row flush to the lower edge of the container
+      const yOffset = height - rows * stepSize + gap;
+      const baseRow = rows * 0.48;
+      const ampScale = Math.max(1.2, rows * 0.22);
+
+      for (let c = 0; c < cols; c++) {
+        // Multi-harmonic quantized wave for organic, non-repetitive motion
+        const w1 = Math.sin(c * 0.085 - time * 1.15) * 0.56;
+        const w2 = Math.sin(c * 0.175 + time * 0.78 + 1.3) * 0.28;
+        const w3 = Math.sin(c * 0.042 - time * 0.46 + 2.7) * 0.24;
+        const rippleOffset = getRippleOffset(c);
+
+        const rawCrest = baseRow + (w1 + w2 + w3) * ampScale + rippleOffset;
+        const crestRow = Math.max(0, Math.min(rows - 1, Math.round(rawCrest)));
+        const x = c * stepSize;
+
+        // Subtle crest modulation for visual depth
+        const crestGlow = 0.5 + 0.5 * Math.sin(c * 0.11 - time * 1.5);
+
+        for (let r = crestRow; r < rows; r++) {
+          const depth = r - crestRow;
+          const y = yOffset + r * stepSize;
+
+          if (depth === 0) {
+            // Crest pixel in accent color
+            const alpha = 0.34 + crestGlow * 0.22;
+            ctx!.fillStyle = `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${alpha.toFixed(3)})`;
+            ctx!.fillRect(x, y, pixelSize, pixelSize);
+          } else if (depth === 1) {
+            // Soft transitional sub-crest row
+            const accentAlpha = 0.12 + crestGlow * 0.08;
+            ctx!.fillStyle = `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${accentAlpha.toFixed(3)})`;
+            ctx!.fillRect(x, y, pixelSize, pixelSize);
+          } else {
+            // Wave body in warm stone with gentle vertical fade & subtle Bayer-like dithering
+            const normDepth = (r - crestRow) / Math.max(1, rows - crestRow);
+            const fade = Math.max(0.14, 0.5 - normDepth * 0.34);
+            const dither = (c + r) % 2 === 0 ? 0.04 : -0.02;
+            const alpha = Math.max(0.1, Math.min(0.56, fade + dither));
+            ctx!.fillStyle = `rgba(${stone.r}, ${stone.g}, ${stone.b}, ${alpha.toFixed(3)})`;
+            ctx!.fillRect(x, y, pixelSize, pixelSize);
+          }
+        }
+      }
+    }
+
+    function loop(now: number) {
+      if (!isVisible || !isPageVisible || reducedMotion) {
+        rafId = null;
+        return;
+      }
+
+      if (now - lastFrameTime >= frameInterval) {
+        lastFrameTime = now;
+        time += 0.055;
+        updateRipples();
+        draw();
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function syncLoopState() {
+      if (isVisible && isPageVisible && !reducedMotion) {
+        if (rafId === null) {
+          lastFrameTime = performance.now();
+          rafId = requestAnimationFrame(loop);
+        }
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    // Initial measurement & static render
+    resize();
+
+    // Pause when out of viewport
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        syncLoopState();
+      },
+      { threshold: 0 }
+    );
+    intersectionObserver.observe(canvas);
+
+    // Pause when browser tab is hidden
+    document.addEventListener('visibilitychange', () => {
+      isPageVisible = !document.hidden;
+      syncLoopState();
+    });
+
+    // Debounced resize observer
+    const resizeObserver = new ResizeObserver(() => {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 150);
+    });
+    resizeObserver.observe(canvas);
+
+    // Subtle ripple when pointer moves over the wave band
+    if (interactive && !reducedMotion) {
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          if (!isVisible || !isPageVisible) return;
+          const now = performance.now();
+          if (now - lastPointerTime < 65) return;
+
+          const rect = canvas.getBoundingClientRect();
+          const x = event.clientX - rect.left;
+          const y = event.clientY - rect.top;
+          if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+
+          lastPointerTime = now;
+          const col = Math.floor(x / stepSize);
+          ripples.push({ col, age: 0, strength: -1.8 });
+          if (ripples.length > 8) {
+            ripples.shift();
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    syncLoopState();
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-wave-canvas]').forEach(initWaveCanvas);
+</script>

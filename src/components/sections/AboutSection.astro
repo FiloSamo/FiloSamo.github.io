@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '@data/site';
+import LocationMap from '@components/ui/LocationMap.astro';
+
+const educationEntries = (await getCollection('education')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<section id="about" class="reveal mx-auto max-w-5xl border-t border-border-subtle px-6 py-16 md:py-24">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-12">
+    <!-- Left column: Bio & Education -->
+    <div class="lg:col-span-7">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent">
+        01 / About
+      </p>
+      <h2 class="mt-2 font-serif text-3xl font-semibold text-ink sm:text-4xl">
+        Background & Education
+      </h2>
+      <p class="mt-5 text-base leading-relaxed text-ink-secondary">
+        My name is Filippo Samorì. I am a PhD student at the University of Bologna within the{' '}
+        <a
+          href={SITE.lab.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-ink underline decoration-accent/50 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+        >
+          {SITE.lab.name}
+        </a>{' '}
+        and hold a Master's degree in Automation Engineering. My research focuses on Edge AI applied to perception tasks for robotics, neuromorphic architectures, and neuromorphic continual learning, combining hands-on experience in embedded systems, autonomous robotics, and control algorithms.
+      </p>
+
+      <div class="mt-10">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.15em] text-ink-muted">
+          Academic Path
+        </h3>
+
+        <ol class="mt-5 space-y-6 border-l border-border-subtle pl-6">
+          {educationEntries.map((item) => (
+            <li class="relative">
+              <span
+                class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-accent bg-canvas"
+                aria-hidden="true"
+              ></span>
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="font-serif text-lg font-semibold text-ink">{item.data.degree}</h4>
+                <span class="font-mono text-xs text-ink-muted">{item.data.period}</span>
+              </div>
+              <p class="mt-0.5 text-sm text-ink-secondary">
+                {item.data.institution} · <span class="font-medium text-accent">{item.data.grade}</span>
+              </p>
+              {item.data.thesis && (
+                <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+                  <span class="font-medium text-ink-secondary">Thesis:</span> {item.data.thesis}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <!-- Right column: Skills & Map -->
+    <div class="flex flex-col gap-8 lg:col-span-5">
+      <div class="rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.15em] text-ink-muted">
+          Technical Skills
+        </h3>
+
+        <div class="mt-5 space-y-5">
+          {SITE.skillGroups.map((group) => (
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-ink">
+                {group.label}
+              </p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                {group.items.map((skill) => (
+                  <span class="rounded-full border border-border-subtle bg-canvas px-3 py-1 font-mono text-xs text-ink-secondary transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <LocationMap />
+    </div>
+  </div>
+</section>
