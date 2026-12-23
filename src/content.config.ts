@@ -35,6 +35,8 @@ const experience = defineCollection({
   schema: z.object({
     role: z.string(),
     organization: z.string(),
+    lab: z.string().optional(),
+    labUrl: z.string().url().optional(),
     location: z.string(),
     period: z.string(),
     order: z.number(),

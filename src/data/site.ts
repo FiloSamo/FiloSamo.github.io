@@ -11,27 +11,32 @@ export interface SocialLink {
 }
 
 export const SITE = {
-  title: 'Filippo Samorì — Automation Engineer',
+  title: 'Filippo Samorì — PhD Student & Automation Engineer',
   shortTitle: 'Filippo Samorì',
-  tagline: 'Automation Engineer',
+  tagline: 'PhD Student',
   description:
-    'Portfolio of Filippo Samorì, Automation Engineer specializing in robotics, human-robot collaboration, ROS 2, computer vision, and control systems.',
+    'Portfolio of Filippo Samorì, PhD Student at the University of Bologna and Automation Engineer specializing in robotics, Edge AI, neuromorphic architectures, continual learning, ROS 2, and computer vision.',
   url: 'https://filipposamori.me',
   email: 'filippo.samori@outlook.it',
   cvUrl: '/filippo_samori_cv.pdf',
+  lab: {
+    name: 'Efficient Computing System Laboratory',
+    shortName: 'ECS Lab',
+    url: 'https://ecs.dei.unibo.it',
+  },
   location: {
-    city: 'Forlì',
+    city: 'Bologna',
     country: 'Italy',
-    label: 'Forlì, Italy',
-    popup: '<b>Forlì</b><br>Currently here!',
-    lat: 44.222006944665544,
-    lng: 12.040636507700208,
+    label: 'Bologna, Italy',
+    popup: '<b>Bologna</b><br>Currently here!',
+    lat: 44.494887,
+    lng: 11.3426163,
     zoom: 7,
   },
   about:
-    "My name is Filippo Samorì. I hold a Master's degree in Automation Engineering from the University of Bologna, with a strong passion for robotics, human-robot collaboration, and autonomous systems. I'm always looking for new opportunities to apply my knowledge and skills to real-world engineering challenges.",
+    "My name is Filippo Samorì. I am a PhD student at the University of Bologna and hold a Master's degree in Automation Engineering. My research focuses on Edge AI applied to perception tasks for robotics, neuromorphic architectures, and neuromorphic continual learning, combining hands-on experience in embedded systems, autonomous robotics, and control algorithms.",
   heroSummary:
-    'Automation Engineering graduate from the University of Bologna focused on robotics, reactive motion planning, ROS 2, and computer vision.',
+    'PhD Student at the University of Bologna and Automation Engineering graduate focused on robotics, Edge AI for perception, neuromorphic architectures, and continual learning.',
   navLinks: [
     { label: 'About', href: '/#about' },
     { label: 'Experience', href: '/#experience' },
@@ -60,15 +65,22 @@ export const SITE = {
   skillGroups: [
     {
       label: 'Programming',
-      items: ['C', 'C++', 'Python', 'Matlab'],
-    },
-    {
-      label: 'Robotics & Automation',
-      items: ['ROS 2', 'MoveIt', 'Linux'],
+      items: ['Python', 'C', 'C++', 'Matlab', 'PLC (B&R Automation Studio)'],
     },
     {
       label: 'AI & Computer Vision',
-      items: ['TensorFlow', 'OpenCV'],
+      items: [
+        'Deep Learning',
+        'PyTorch',
+        'TensorFlow',
+        'Edge AI',
+        'Neuromorphic Architectures',
+        'OpenCV',
+      ],
+    },
+    {
+      label: 'Robotics & Tools',
+      items: ['ROS 2', 'MoveIt', 'Linux', 'Docker', 'Git', 'GitHub'],
     },
     {
       label: 'Hardware & Design',

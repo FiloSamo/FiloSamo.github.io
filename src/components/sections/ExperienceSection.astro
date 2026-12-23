@@ -26,7 +26,26 @@ const renderedEntries = await Promise.all(
       <article class="grid gap-4 py-7 transition-colors md:grid-cols-12 md:gap-8">
         <div class="md:col-span-4">
           <p class="font-mono text-xs font-medium text-accent">{entry.data.period}</p>
-          <p class="mt-1 text-sm font-medium text-ink">{entry.data.organization}</p>
+          <p class="mt-1 text-sm font-medium text-ink">
+            {entry.data.organization}
+            {entry.data.lab && (
+              <>
+                <span class="text-ink-muted"> — </span>
+                {entry.data.labUrl ? (
+                  <a
+                    href={entry.data.labUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline decoration-border-strong underline-offset-2 transition-colors hover:text-accent hover:decoration-accent"
+                  >
+                    {entry.data.lab}
+                  </a>
+                ) : (
+                  <span>{entry.data.lab}</span>
+                )}
+              </>
+            )}
+          </p>
           <p class="text-xs text-ink-muted">{entry.data.location}</p>
         </div>
         <div class="md:col-span-8">

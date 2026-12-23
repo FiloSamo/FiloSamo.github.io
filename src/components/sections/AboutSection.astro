@@ -19,7 +19,16 @@ const educationEntries = (await getCollection('education')).sort(
         Background & Education
       </h2>
       <p class="mt-5 text-base leading-relaxed text-ink-secondary">
-        {SITE.about}
+        My name is Filippo Samorì. I am a PhD student at the University of Bologna within the{' '}
+        <a
+          href={SITE.lab.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-ink underline decoration-accent/50 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+        >
+          {SITE.lab.name}
+        </a>{' '}
+        and hold a Master's degree in Automation Engineering. My research focuses on Edge AI applied to perception tasks for robotics, neuromorphic architectures, and neuromorphic continual learning, combining hands-on experience in embedded systems, autonomous robotics, and control algorithms.
       </p>
 
       <div class="mt-10">

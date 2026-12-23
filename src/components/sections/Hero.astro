@@ -3,10 +3,12 @@ import { Image } from 'astro:assets';
 import profileImg from '@assets/images/profile.png';
 import { SITE } from '@data/site';
 import SocialLinks from '@components/ui/SocialLinks.astro';
+import PixelBackground from '@components/ui/PixelBackground.astro';
 ---
 
-<section class="mx-auto max-w-5xl px-6 pb-16 pt-14 sm:pt-20 md:pb-24">
-  <div class="grid items-center gap-12 md:grid-cols-12 md:gap-10">
+<section class="overflow-hidden">
+  <div class="mx-auto max-w-5xl px-6 pb-8 pt-14 sm:pt-20 md:pb-12">
+    <div class="grid items-center gap-12 md:grid-cols-12 md:gap-10">
     <!-- Text column -->
     <div class="order-2 text-center md:order-1 md:col-span-7 md:text-left">
       <p class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent">
@@ -69,5 +71,10 @@ import SocialLinks from '@components/ui/SocialLinks.astro';
         </div>
       </div>
     </div>
+  </div>
+  </div>
+
+  <div class="h-24 w-full sm:h-28 md:h-32">
+    <PixelBackground interactive={true} />
   </div>
 </section>
