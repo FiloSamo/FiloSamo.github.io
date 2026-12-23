@@ -11,7 +11,7 @@ export interface SocialLink {
 }
 
 export const SITE = {
-  title: 'Filippo Samorì — PhD Student & Automation Engineer',
+  title: 'Filippo Samorì - Portfolio',
   shortTitle: 'Filippo Samorì',
   tagline: 'PhD Student',
   description:
